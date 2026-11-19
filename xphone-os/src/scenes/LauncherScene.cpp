@@ -81,8 +81,7 @@ void LauncherScene::loadSlots() {
   static constexpr Builtin kBuiltins[] = {
       // custom build: Today, Priorities, Block and Workout are not offered.
       // Lorcana has no bitmap in LauncherIcons, so it draws the monogram tile.
-      {"notifications", "Notifications", 1}, {"read", "Read", 4}, {"lorcana", "Lorcana", -1},
-      {"speed", "Speed Read", -1}};
+      {"notifications", "Notifications", 1}, {"read", "Read", 4}, {"lorcana", "Lorcana", -1}};
   char csv[224];
   homeSlotsCsv(csv, sizeof(csv));
   // A saved layout that names an app the card no longer holds is stale, and
@@ -258,8 +257,6 @@ void LauncherScene::handleInput(Input& in) {
       showReaderShelf();
     } else if (strcmp(id, "lorcana") == 0) {
       showLorcana();
-    } else if (strcmp(id, "speed") == 0) {
-      showReaderSpeed();
     } else {
       if (!showApp(id)) markDirty();  // a missing app just repaints the grid
     }

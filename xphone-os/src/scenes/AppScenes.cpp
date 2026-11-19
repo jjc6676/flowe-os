@@ -90,12 +90,6 @@ void showReader() {
   SCENES.switchTo(gReader);
 }
 
-void showReaderSpeed() {
-  gReader.openSpeedNext();
-  gReader.openShelfNext();  // any book, not only the last one: pick it from the shelf
-  showReader();
-}
-
 void showReaderShelf() {
   gReader.openShelfNext();
   showReader();
