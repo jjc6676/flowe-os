@@ -1,6 +1,6 @@
 #pragma once
 
-// custom build — Lorcana: one player's lore and ink drops, counted on the
+// custom build — Lorcana: my lore and the opponent's lore, counted on the
 // device.
 //
 // Nothing here talks to the phone. Both numbers live in NVS ("lorcana"
@@ -11,8 +11,8 @@
 // Controls (X4: Up/Down are the two side buttons):
 //   side Up        = lore +1 (20 wins; it keeps counting past 20)
 //   side Down      = lore -1
-//   Left           = ink drops -1
-//   Right          = ink drops +1
+//   Left           = opponent's lore -1
+//   Right          = opponent's lore +1
 //   hold CONFIRM   = new game (both back to 0). A tap only shows the hint,
 //                    so a stray press mid-game never wipes the score.
 //   BACK           = launcher

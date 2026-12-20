@@ -18,7 +18,7 @@ constexpr const char* kPrefsNs = "lorcana";
 // The game. File-static so the sleep face can read it without the scene.
 struct Game {
   uint8_t lore = 0;
-  uint8_t ink = 0;  // ink drops
+  uint8_t ink = 0;  // opponent's lore (NVS key "ink" kept so old saves load)
 };
 Game g;
 bool gLoaded = false;
@@ -53,19 +53,19 @@ void saveGame() {
 // Label, big number, and under lore either "N to win" or an inverted
 // "YOU WIN" bar. Returns the y just below what it drew.
 int drawCounter(Gfx& gfx, const int cx, int y, const char* label, const uint8_t value,
-                const bool isLore) {
+                const char* winText) {
   gfx.drawTextCentered(kFontBold, cx, y, label);
   y += gfx.lineHeight(kFontBold) + 2;
   char num[8];
   snprintf(num, sizeof(num), "%u", static_cast<unsigned>(value));
   gfx.drawTextCentered(kFontDigitsXL, cx, y, num);
   y += gfx.lineHeight(kFontDigitsXL);
-  if (!isLore) return y;
+  if (!winText) return y;
   if (value >= LorcanaScene::kWinLore) {
     const int barW = 220;
     const int barH = gfx.lineHeight(kFontBold) + 14;
     gfx.fillRoundedRect(cx - barW / 2, y, barW, barH, 8, true);
-    gfx.drawTextCentered(kFontBold, cx, y + 7, "YOU WIN", false);
+    gfx.drawTextCentered(kFontBold, cx, y + 7, winText, false);
     y += barH;
   } else {
     char toGo[24];
@@ -158,7 +158,7 @@ XpRect LorcanaScene::hintRect() const {
 
 const char* const* LorcanaScene::softKeys() const {
   // Slots: BACK, CONFIRM, LEFT, RIGHT.
-  static constexpr const char* kKeys[4] = {"HOME", "NEW", "INK -", "INK +"};
+  static constexpr const char* kKeys[4] = {"HOME", "NEW", "OPP -", "OPP +"};
   return kKeys;
 }
 
@@ -177,7 +177,7 @@ void LorcanaScene::render(Gfx& gfx) {
   const int hintH = gfx.lineHeight(kFontSmall) + 12;
   const int hintTop = h - Scene::SOFTKEY_BAR_H - hintH - 4;
   const int loreTop = kHeaderH + 16;
-  const int inkTop = loreTop + (hintTop - loreTop) * 55 / 100;
+  const int inkTop = loreTop + (hintTop - loreTop) * 50 / 100;
   _loreTop = static_cast<int16_t>(loreTop);
   _loreH = static_cast<int16_t>(inkTop - loreTop);
   _inkTop = static_cast<int16_t>(inkTop);
@@ -185,13 +185,13 @@ void LorcanaScene::render(Gfx& gfx) {
   _hintTop = static_cast<int16_t>(hintTop);
   _hintH = static_cast<int16_t>(hintH);
 
-  drawCounter(gfx, cx, loreTop, "LORE", g.lore, true);
+  drawCounter(gfx, cx, loreTop, "MY LORE", g.lore, "YOU WIN");
   gfx.fillRect(kMarginX * 3, inkTop - 10, w - kMarginX * 6, 1, true);
-  drawCounter(gfx, cx, inkTop + 6, "INK DROPS", g.ink, false);
+  drawCounter(gfx, cx, inkTop + 6, "OPPONENT'S LORE", g.ink, "THEY WIN");
 
   // --- Hint (the side buttons and the hold are not discoverable otherwise) ---
   const char* hint = _confirmHint ? "Hold NEW to start a new game"
-                                  : "Side buttons: lore +/-   Hold NEW: new game";
+                                  : "Side: my lore +/-   Hold NEW: new game";
   gfx.drawTextCentered(_confirmHint ? kFontBold : kFontSmall, cx, hintTop + 6, hint);
 }
 
@@ -205,8 +205,8 @@ bool LorcanaScene::renderDormant(Gfx& gfx) {
   constexpr int kRuleW = 56;
   gfx.fillRect(cx - kRuleW / 2, y + gfx.lineHeight(kFontBold) + 10, kRuleW, 2, true);
   y = 104;
-  y = drawCounter(gfx, cx, y, "LORE", g.lore, true);
+  y = drawCounter(gfx, cx, y, "MY LORE", g.lore, "YOU WIN");
   y += 20;
-  drawCounter(gfx, cx, y, "INK DROPS", g.ink, false);
+  drawCounter(gfx, cx, y, "OPPONENT'S LORE", g.ink, "THEY WIN");
   return true;
 }
